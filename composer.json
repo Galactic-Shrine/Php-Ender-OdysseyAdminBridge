@@ -1,0 +1,20 @@
+{
+  "name": "ender/odyssey-admin-bridge",
+  "description": "Optional, explicitly mounted and authorized Odyssey plugin administration routes for Ender.",
+  "type": "library",
+  "license": "BSD-3-Clause",
+  "require": {
+    "php": "^8.4",
+    "ender/http-foundation": "^0.1",
+    "ender/routing": "^0.1",
+    "ender/security": "^0.1",
+    "ender/security-csrf": "^0.1",
+    "ender/session": "^0.1",
+    "galactic-shrine/odyssey-admin": "^0.1"
+  },
+  "autoload": {
+    "psr-4": {
+      "GalacticShrine\\Ender\\OdysseyAdminBridge\\": ""
+    }
+  }
+}
