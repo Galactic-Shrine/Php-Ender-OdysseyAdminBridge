@@ -27,7 +27,8 @@ final readonly class OdysseyAdminRoutes
     private const PERMISSION = 'odyssey.plugins.manage';
     private const CSRF_PURPOSE = 'odyssey.admin.plugins';
 
-    /** Optional translation callback: fn(string $Key, string $Fallback): string. */
+    /** Optional translation callback: fn(string $Key, string $Fallback): string.
+     * @param list<\GalacticShrine\Odyssey\Plugin\PluginManifest>|null $Releases Trusted local release catalog. */
     public function __construct(
         private Router $Router,
         private PluginAdministration $Administration,
