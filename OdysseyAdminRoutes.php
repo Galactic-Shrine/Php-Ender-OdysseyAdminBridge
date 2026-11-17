@@ -27,7 +27,8 @@ final readonly class OdysseyAdminRoutes
     private const PERMISSION = 'odyssey.plugins.manage';
     private const CSRF_PURPOSE = 'odyssey.admin.plugins';
 
-    /** Optional translation callback: fn(string $Key, string $Fallback): string. */
+    /** Optional translation callback: fn(string $Key, string $Fallback): string.
+     * @param list<\GalacticShrine\Odyssey\Plugin\PluginManifest>|null $Releases Trusted local release catalog. */
     public function __construct(
         private Router $Router,
         private PluginAdministration $Administration,
@@ -37,6 +38,7 @@ final readonly class OdysseyAdminRoutes
         private ?\Closure $Translator = null,
         private string $Prefix = '/_odyssey',
         private string $Locale = 'en',
+        private ?array $Releases = null,
     ) {
         if (preg_match('#\A/(?!/)[a-zA-Z0-9/_-]{1,140}\z#', $Prefix) !== 1 || str_ends_with($Prefix, '/')) {
             throw new \InvalidArgumentException('Invalid Odyssey admin route prefix.');
@@ -59,7 +61,7 @@ final readonly class OdysseyAdminRoutes
         if (!$Session instanceof Session) { return $this->Error(403, 'odyssey.admin.session_required', 'Secure session required.'); }
         $Snapshot = $this->Administration->Refresh();
         $Token = $this->Csrf->Generate($Session, self::CSRF_PURPOSE);
-        $Dashboard = new EditablePluginDashboard($this->Plugins, $this->Translator, $this->Locale);
+        $Dashboard = new EditablePluginDashboard($this->Plugins, $this->Translator, $this->Locale, $this->Releases);
         return new Response($Dashboard->Render($this->Prefix . '/plugins', $Token, $Snapshot['revision']), 200,
             ['content-type' => 'text/html; charset=UTF-8', 'cache-control' => 'no-store',
              'x-frame-options' => 'DENY', 'x-content-type-options' => 'nosniff', 'referrer-policy' => 'no-referrer']);
