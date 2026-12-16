@@ -5,6 +5,7 @@
 <p align="center"><strong>Short name</strong> Ender Odyssey Admin Bridge<br />
 <strong>Acronym</strong> G.S.E.O.A.B.<br />
 <strong>Language</strong> PHP 8.4 minimum<br />
+<strong>Ender 1.x</strong> PHP 8.4 and 8.5<br />
 <strong>Repository</strong> Php-Ender-OdysseyAdminBridge<br />
 <strong>Composer package</strong> ender/odyssey-admin-bridge</p>
 
@@ -27,7 +28,7 @@
   <tbody>
     <tr>
       <td align="center">
-        <a href="https://github.com/GsKizuna"><img src="https://avatars.githubusercontent.com/u/2974534?v=4&amp;s=80" width="80" alt=""/><br/><strong>GS Kizuna</strong></a><br/>
+        <a href="https://github.com/GsKizuna"><img src="https://avatars.githubusercontent.com/u/2974534?v=4&amp;s=80" width="80" alt=""/><br/><strong>GsKizuna</strong></a><br/>
         <a href="https://github.com/Galactic-Shrine/Php-Ender-OdysseyAdminBridge/commits?author=GsKizuna" title="Code">💻 Code</a>
       </td>
     </tr>
