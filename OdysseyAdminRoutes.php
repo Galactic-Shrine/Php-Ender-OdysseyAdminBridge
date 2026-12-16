@@ -67,6 +67,10 @@ final readonly class OdysseyAdminRoutes
              'x-frame-options' => 'DENY', 'x-content-type-options' => 'nosniff', 'referrer-policy' => 'no-referrer']);
     }
 
+    /**
+     * [EN] Checks authorization, the session token and the form fields before applying a versioned change.
+     * [FR] Vérifie les droits, le jeton de session et les champs avant d’appliquer une modification versionnée.
+     */
     private function Change(Request $Request): Response
     {
         if (($Denied = $this->Authorize($Request)) !== null) { return $Denied; }
@@ -75,21 +79,28 @@ final readonly class OdysseyAdminRoutes
         if (strlen($Request->Body) > 16384 || strtolower(trim(explode(';', $Request->Header('content-type', ''), 2)[0])) !== 'application/x-www-form-urlencoded') {
             return $this->Error(415, 'odyssey.admin.form_required', 'Expected a URL-encoded form.');
         }
-        $Token = $Request->FormParameter('_csrf_token');
+        parse_str($Request->Body, $Fields);
+        $Token = $Fields['_csrf_token'] ?? null;
         if (!is_string($Token) || !$this->Csrf->Consume($Session, self::CSRF_PURPOSE, $Token)) {
             return $this->Error(403, 'odyssey.admin.csrf_invalid', 'Invalid CSRF token.');
         }
-        $Name = $Request->FormParameter('plugin');
-        $Operation = $Request->FormParameter('operation');
-        $Revision = $Request->FormParameter('revision');
+        $Name = $Fields['plugin'] ?? null;
+        $Operation = $Fields['operation'] ?? null;
+        $Revision = $Fields['revision'] ?? null;
         if (!is_string($Name) || !is_string($Operation) || !is_string($Revision)
             || strlen($Revision) > 16 || !ctype_digit($Revision) || $Revision > (string)PHP_INT_MAX) {
             return $this->Error(400, 'odyssey.admin.invalid_request', 'Invalid management request.');
         }
         try {
+            $Allowed = ['plugin', 'operation', 'revision', '_csrf_token'];
+            if ($Operation === 'configure') { $Allowed[] = 'settings'; }
+            if (!in_array($Operation, ['enable', 'disable', 'maintenance', 'configure'], true)
+                || array_diff(array_keys($Fields), $Allowed) !== []) {
+                throw new \InvalidArgumentException('Unsupported plugin form.');
+            }
             $Settings = [];
             if ($Operation === 'configure') {
-                $Values = $Request->FormParameter('settings', []);
+                $Values = $Fields['settings'] ?? [];
                 if (!is_array($Values)) { throw new \InvalidArgumentException('Invalid settings.'); }
                 $Settings = $this->ConvertSettings($Name, $Values);
             }
@@ -102,7 +113,13 @@ final readonly class OdysseyAdminRoutes
         return new Response('', 303, ['location' => $this->Prefix, 'cache-control' => 'no-store']);
     }
 
-    /** @param array<string,mixed> $Input @return array<string,mixed> */
+    /**
+     * [EN] Converts only submitted fields so omitted settings retain their stored values.
+     * [FR] Convertit uniquement les champs transmis pour conserver la valeur des réglages omis.
+     *
+     * @param array<string,mixed> $Input
+     * @return array<string,string|int|bool>
+     */
     private function ConvertSettings(string $Name, array $Input): array
     {
         $Manifest = $this->Plugins->Manifest($Name);
@@ -124,7 +141,8 @@ final readonly class OdysseyAdminRoutes
                 default => throw new \InvalidArgumentException('Invalid setting type.'),
             };
         }
-        return $Manifest->ValidateSettings($Values);
+        // Validate the merged settings in Apply(), without resetting omitted fields to defaults.
+        return $Values;
     }
 
     private function ParseInteger(string $Value): int
